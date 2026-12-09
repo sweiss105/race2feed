@@ -522,9 +522,10 @@ All page and UX design follows the `anthropic-skills:apple-design` skill (the us
 | `/ref` | Referees (race control's pairing QR code opens `/ref?code=…`) |
 | `/control` | The race control console, **PRC** (Packing Race Coordinator): one role, all six sections (Race Control, Teams, Setup, Referees, Settings, Log). Signed in through Cloudflare Access (§9) |
 | `/emergency` | The emergency sign-in: one password box, then the same console. Not linked from any page (§9) |
+| `/explainer` | The event planner explainer video, public, for sending to people. The video is served with byte ranges so it plays on Safari and iPhone |
 
 - **Look:** clean Apple style with automatic light/dark mode and one accent colour, the spreadsheet's display red `#D71920`. The projector uses a dark theme, and the Gold/Silver/Bronze/Copper/Tin tier colours are kept.
-- **Names:** the app is **PRC**, short for **Packing Race Coordinator**. The console's sidebar brand reads `PRC` (with the full name as its tooltip) and the console tabs are titled `PRC · Race Control` and `PRC · Emergency sign-in`. The participant, projector, referee and not-found pages' browser tabs are titled `PRC`, `PRC · Projector`, `PRC · Referee` and `Not found · PRC`. Race to Feed is the event: the pages themselves show the active event's name (the participant header falls back to `PRC` before an event has loaded).
+- **Names:** the app is **PRC**, short for **Packing Race Coordinator**. The console's sidebar brand reads `PRC` (with the full name as its tooltip) and the console tabs are titled `PRC · Race Control` and `PRC · Emergency sign-in`. The participant, projector, referee, explainer and not-found pages' browser tabs are titled `PRC`, `PRC · Projector`, `PRC · Referee`, `PRC · Explainer video` and `Not found · PRC`. Race to Feed is the event: the pages themselves show the active event's name (the participant header falls back to `PRC` before an event has loaded).
 - **Referee page:** adapts to phones (team buttons stacked) and tablets (side by side).
 - **Brackets on phones:** a card list per bracket, with a toggle to the classic bracket diagram.
 - **Finding the site:** a QR code on the projector's welcome and table screens.

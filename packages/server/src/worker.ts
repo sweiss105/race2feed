@@ -2,6 +2,7 @@ import { Hub } from './hub';
 import { clientIp, CONSOLE_HEADER, credentials, DEVICE_COOKIE, SESSION_COOKIE, sessionToken } from './http';
 import { accessKeyFetcher } from './auth/access';
 import { consoleUser, encodeConsoleIdentity } from './auth/console';
+import { EXPLAINER_VIDEO, serveVideo } from './video';
 import type { Actor } from './core/model';
 
 export { Hub };
@@ -144,6 +145,7 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === EXPLAINER_VIDEO) return serveVideo(request, env.ASSETS);
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
     const hub = env.HUB.getByName('hub');
     const post = request.method === 'POST';

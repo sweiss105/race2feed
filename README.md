@@ -14,7 +14,7 @@ It covers the whole day: setup, seeding rounds, brackets, the Grand Championship
 - **Spec:** [`docs/design.md`](docs/design.md). It is the source of truth for the rules.
 - **Guide for event staff:** [`docs/PRC-User-Guide.pdf`](docs/PRC-User-Guide.pdf) (printable, with screenshots), built from [`docs/user-guide.md`](docs/user-guide.md).
 - **History of notable changes:** [`CHANGELOG.md`](CHANGELOG.md).
-- **Explainer video for event planners:** [`docs/PRC-Race2Feed-Event-Planner-Guide.mp4`](docs/PRC-Race2Feed-Event-Planner-Guide.mp4) (about 4½ minutes; a walk-through of running an event with PRC).
+- **Explainer video for event planners:** watch it at [r2f.weiss-audio.com/explainer](https://r2f.weiss-audio.com/explainer) (about 4½ minutes; a walk-through of running an event with PRC). The file is [`docs/PRC-Race2Feed-Event-Planner-Guide.mp4`](docs/PRC-Race2Feed-Event-Planner-Guide.mp4).
 
 ## How it works
 
@@ -36,7 +36,7 @@ It covers the whole day: setup, seeding rounds, brackets, the Grand Championship
                                             └─ rules engine (packages/engine)
 ```
 
-- **One Worker** serves the built pages as static assets and the JSON API. Only `/api/*` runs Worker code first (`run_worker_first`). The Worker signs the console in (see [Console sign-in](#console-sign-in)) and passes the signed-in actor to the hub.
+- **One Worker** serves the built pages as static assets and the JSON API. Only `/api/*` and the explainer video run Worker code first (`run_worker_first`); the video does so because static assets ignore `Range` requests and Safari needs them to play video (`src/video.ts` answers them). The Worker signs the console in (see [Console sign-in](#console-sign-in)) and passes the signed-in actor to the hub.
 - **One Durable Object, the hub**, holds every event, and only one event is active at a time. The Worker always calls the same instance (`HUB.getByName('hub')`). The hub owns the live state and the master clock, checks credentials and pushes updates to every connected page.
 - **The server is the single source of truth.** Each event is stored as one JSON document (`LiveEvent`) holding setup, settings, round state, taps, overrides and tie decisions. Seeding ranks, race places and standings are never stored. They are recomputed each time by the engine's `deriveEvent(setup, progress)`. The one exception is line-ups: when a round opens, the hub saves its races (`lineups`) and, at the first bracket round, each bracket's teams (`bracketMembers`), so a late correction re-tabulates but never rewrites a round that has been opened (`packages/server/src/core/lineups.ts`).
 - **Commands go through a pure core.** `applyCommand(event, cmd, ctx)` in `core/apply.ts` checks permissions, applies the rules and returns a new event plus an audit entry, or a refusal with a `code` and a readable `message`. The hub saves the event and the audit entry in one transaction, then broadcasts.
@@ -53,6 +53,7 @@ It covers the whole day: setup, seeding rounds, brackets, the Grand Championship
 | `/ref` | Referee device: Ready, finish taps, penalties, undo | Referees | Device cookie from a pairing QR code (`/ref?code=…`) |
 | `/control` | Race control console, PRC (Packing Race Coordinator; all sections) | Race control | Cloudflare Access: emailed one-time code |
 | `/emergency` | The same console, for when Access or email is down (not linked anywhere) | Race control | The `EMERGENCY_PASSWORD` secret |
+| `/explainer` | The event planner explainer video, to send to people (`/explainer/PRC-Race2Feed-Event-Planner-Guide.mp4` is the file, served with byte ranges) | Public | None |
 
 Bitfocus Companion has no page. It sends commands with an API key (see [Companion API](#companion-api)).
 
@@ -247,7 +248,7 @@ Step-by-step setup for the token and the secrets is in [`packages/server/README.
 ## Documentation
 
 - [`docs/PRC-User-Guide.pdf`](docs/PRC-User-Guide.pdf): the printable staff guide, with screenshots. Hand this to event staff.
-- [`docs/PRC-Race2Feed-Event-Planner-Guide.mp4`](docs/PRC-Race2Feed-Event-Planner-Guide.mp4): the explainer video for event planners (about 4½ minutes). It is a recording, not generated from the app: re-record it when the screens change.
+- [`docs/PRC-Race2Feed-Event-Planner-Guide.mp4`](docs/PRC-Race2Feed-Event-Planner-Guide.mp4): the explainer video for event planners (about 4½ minutes), published at [r2f.weiss-audio.com/explainer](https://r2f.weiss-audio.com/explainer). The web build copies it into `packages/web/dist/explainer/`, so replacing this file and deploying updates the page. It is a recording, not generated from the app: re-record it when the screens change. Keep it under 25 MiB, Cloudflare's limit for one static file.
 - [`docs/user-guide.md`](docs/user-guide.md): the source of that guide: how to run an event, by role (race control, referees, participants, projector, Companion). Its screenshots are in `docs/guide/images/`.
   - **Regenerate the screenshots and the PDF with `npm run guide`.** It builds the pages and starts its own `wrangler dev` on port 8788 (throwaway store in `.wrangler/guide`), runs a fake event ("Race to Feed 2026", made-up teams) and then a small Knockout event (for the bracket-tree pictures) through `e2e/guide.spec.ts`, saves the screenshots, then runs `scripts/build-guide.mjs`. Like `npm run e2e`, it signs the console in with `--var DEV_CONSOLE_USER:...` (and `--local-upstream`), and it sets a throwaway `EMERGENCY_PASSWORD` so it can capture the `/emergency` page. Cloudflare's own sign-in page can't be captured locally, so the guide describes it in words.
   - `npm run guide:shots` retakes only the screenshots; `npm run guide:pdf` rebuilds only the PDF (after a text-only change to the guide).

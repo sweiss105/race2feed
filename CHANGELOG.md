@@ -2,6 +2,10 @@
 
 Notable changes to PRC, newest first. Day-to-day detail is in the git history.
 
+## 2026-12-09 — Explainer video on the site
+
+The event planner explainer video is now at **r2f.weiss-audio.com/explainer** (https://r2f.weiss-audio.com/explainer), so it can be sent as a link. It plays in the browser, including Safari and iPhone, and has a download link. The staff guide's "Prefer to watch first?" link points there instead of GitHub. The file is still `docs/PRC-Race2Feed-Event-Planner-Guide.mp4`; replacing it and deploying updates the page.
+
 ## 2026-11-26 — Security review fixes
 
 Fixes for the ten findings of a whole-repository security scan (revision `204b990`).
